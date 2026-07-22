@@ -1,0 +1,42 @@
+name: Release
+
+# Fires on any tag matching v*. Runs the test suite, builds, then publishes
+# to npm with provenance. Requires `NPM_TOKEN` in the repo secrets (an npm
+# automation token scoped to the @signingstudio org).
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write        # enables npm provenance
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          registry-url: 'https://registry.npmjs.org'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run test
+      - run: npm run build
+      - name: Publish to npm
+        run: npm publish --access public --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Extract changelog for this version
+        id: extract
+        run: |
+          VERSION="${GITHUB_REF#refs/tags/v}"
+          awk "/^## \\[?${VERSION}\\]?/{flag=1;next}/^## /{flag=0}flag" CHANGELOG.md > release-notes.md
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: release-notes.md

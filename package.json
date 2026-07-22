@@ -1,0 +1,67 @@
+{
+  "name": "@signingstudio/sdk",
+  "version": "1.0.0",
+  "description": "Official Node.js/TypeScript SDK for the Signing Studio e-signature API.",
+  "keywords": [
+    "signing-studio",
+    "esign",
+    "e-signature",
+    "signature",
+    "pdf",
+    "signing"
+  ],
+  "homepage": "https://signingstudio.com/docs",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/signingstudio/signingstudio-node.git"
+  },
+  "bugs": "https://github.com/signingstudio/signingstudio-node/issues",
+  "license": "MIT",
+  "author": "Signing Studio <support@signingstudio.com>",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsup src/index.ts --format esm,cjs --dts --clean --sourcemap",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --ext .ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepare": "npm run build",
+    "prepublishOnly": "npm run typecheck && npm run test && npm run build"
+  },
+  "dependencies": {
+    "undici": "^6.19.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@typescript-eslint/eslint-plugin": "^7.13.0",
+    "@typescript-eslint/parser": "^7.13.0",
+    "eslint": "^8.57.0",
+    "msw": "^2.3.0",
+    "tsup": "^8.1.0",
+    "typescript": "^5.5.0",
+    "vitest": "^1.6.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
